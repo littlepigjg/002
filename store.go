@@ -2,6 +2,7 @@ package main
 
 import (
 	"crypto/rand"
+	"errors"
 	"math/big"
 	"sync"
 )
@@ -34,6 +35,8 @@ func generateShortCode() (string, error) {
 }
 
 func (s *Store) Get(shortCode string) (string, bool) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
 	val, ok := s.m[shortCode]
 	return val, ok
 }
@@ -57,6 +60,10 @@ func (s *Store) Delete(shortCode string) error {
 			idx = i
 			break
 		}
+	}
+
+	if idx == -1 {
+		return errors.New("short code not found")
 	}
 
 	s.codes = append(s.codes[:idx], s.codes[idx+1:]...)
